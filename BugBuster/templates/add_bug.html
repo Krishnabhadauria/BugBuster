@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Report Bug – BugBuster{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card glass-card border-0">
+            <div class="card-header bg-transparent border-0">
+                <h2 class="fw-bold mb-0">
+                    <i class="bi bi-plus-circle me-2 text-danger"></i>Report New Bug
+                </h2>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('add_bug') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-semibold">Title *</label>
+                        <input type="text" class="form-control" id="title" name="title" maxlength="100"
+                            placeholder="Short summary of the bug" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-semibold">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="5"
+                            placeholder="Steps to reproduce, expected vs actual behaviour…"></textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="severity" class="form-label fw-semibold">Severity *</label>
+                            <select class="form-select" id="severity" name="severity" required>
+                                <option value="">Choose…</option>
+                                <option value="Critical">Critical</option>
+                                <option value="Major">Major</option>
+                                <option value="Minor">Minor</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="priority" class="form-label fw-semibold">Priority *</label>
+                            <select class="form-select" id="priority" name="priority" required>
+                                <option value="">Choose…</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="module" class="form-label fw-semibold">Module</label>
+                            <input type="text" class="form-control" id="module" name="module" maxlength="50"
+                                placeholder="e.g. Auth, UI, API">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="assigned_to" class="form-label fw-semibold">Assign To</label>
+                        <select class="form-select" id="assigned_to" name="assigned_to">
+                            <option value="">Unassigned</option>
+                            {% for dev in developers %}
+                            <option value="{{ dev.user_id }}">{{ dev.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="bi bi-send me-1"></i>Submit Bug
+                        </button>
+                        <a href="{{ url_for('bug_list') }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – BugBuster{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <h1 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+</div>
+
+<!-- ─── Stats Cards ─────────────────────────────────────────── -->
+<div class="row g-4 mb-5">
+    <div class="col-6 col-lg-3">
+        <div class="card glass-card stat-card border-0 text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-bug display-5 text-primary mb-2"></i>
+                <h2 class="fw-bold mb-0">{{ stats.total or 0 }}</h2>
+                <small class="text-muted text-uppercase">Total Bugs</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card glass-card stat-card border-0 text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-exclamation-circle display-5 text-warning mb-2"></i>
+                <h2 class="fw-bold mb-0">{{ (stats.new_count|int + stats.open_count|int) or 0 }}</h2>
+                <small class="text-muted text-uppercase">Open / New</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card glass-card stat-card border-0 text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-check-circle display-5 text-success mb-2"></i>
+                <h2 class="fw-bold mb-0">{{ stats.fixed_count|int or 0 }}</h2>
+                <small class="text-muted text-uppercase">Fixed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card glass-card stat-card border-0 text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-archive display-5 text-secondary mb-2"></i>
+                <h2 class="fw-bold mb-0">{{ stats.closed_count|int or 0 }}</h2>
+                <small class="text-muted text-uppercase">Closed</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ─── Charts ──────────────────────────────────────────────── -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card glass-card border-0 h-100">
+            <div class="card-header bg-transparent border-0 fw-semibold">
+                <i class="bi bi-pie-chart me-2"></i>Bugs by Severity
+            </div>
+            <div class="card-body d-flex justify-content-center align-items-center">
+                <canvas id="severityChart" style="max-height:300px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card glass-card border-0 h-100">
+            <div class="card-header bg-transparent border-0 fw-semibold">
+                <i class="bi bi-bar-chart me-2"></i>Bugs by Status
+            </div>
+            <div class="card-body d-flex justify-content-center align-items-center">
+                <canvas id="statusChart" style="max-height:300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ─── Severity Pie Chart ────────────────────────────────────
+    const sevCtx = document.getElementById('severityChart').getContext('2d');
+    new Chart(sevCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Critical', 'Major', 'Minor'],
+            datasets: [{
+                data: [
+                    {{ severity_counts.get('Critical', 0) }},
+            {{ severity_counts.get('Major', 0) }},
+                    {{ severity_counts.get('Minor', 0) }}
+                ],
+        backgroundColor: ['#dc3545', '#fd7e14', '#0dcaf0'],
+        borderWidth: 0
+            }]
+        },
+        options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom', labels: { color: '#adb5bd' } }
+        }
+    }
+    });
+
+    // ─── Status Bar Chart ──────────────────────────────────────
+    const statCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statCtx, {
+        type: 'bar',
+        data: {
+            labels: ['New', 'Open', 'Fixed', 'Closed'],
+            datasets: [{
+                label: 'Bugs',
+                data: [
+                    {{ status_counts.get('New', 0) }},
+            {{ status_counts.get('Open', 0) }},
+                    {{ status_counts.get('Fixed', 0) }},
+        {{ status_counts.get('Closed', 0) }}
+                ],
+        backgroundColor: ['#6f42c1', '#fd7e14', '#198754', '#6c757d'],
+        borderRadius: 8,
+        borderSkipped: false
+            }]
+        },
+        options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { color: '#adb5bd', stepSize: 1 },
+                grid: { color: 'rgba(255,255,255,0.05)' }
+            },
+            x: {
+                ticks: { color: '#adb5bd' },
+                grid: { display: false }
+            }
+        },
+        plugins: {
+            legend: { display: false }
+        }
+    }
+    });
+</script>
+{% endblock %}
